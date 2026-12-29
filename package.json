@@ -15,6 +15,9 @@
   "author": "",
   "license": "ISC",
   "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.5.0",
     "@techstark/opencv-js": "^5.0.0-release.1",

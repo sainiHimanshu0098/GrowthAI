@@ -170,8 +170,9 @@ export default function CustomerPage({ slug, go, notify }) {
       setUploadError(`This shop accepts: ${allowed.join(", ").toUpperCase()}.`);
       return;
     }
-    if (chosen.some((file) => file.size > 200 * 1024 * 1024)) {
-      setUploadError("Each file must be 200 MB or smaller.");
+    const maxBytes = shop?.uploadMaxBytes || 200 * 1024 * 1024;
+    if (chosen.some((file) => file.size > maxBytes)) {
+      setUploadError(`Each file must be ${Math.floor(maxBytes / 1024 / 1024)} MB or smaller.`);
       return;
     }
     if (files.length + chosen.length > 8) {
@@ -186,6 +187,37 @@ export default function CustomerPage({ slug, go, notify }) {
       names: chosen.map((file) => file.name),
       percent: 0,
     });
+    if (shop?.sequentialUploads) {
+      let loaded = 0;
+      const total = chosen.reduce((sum, file) => sum + file.size, 0);
+      const controller = new AbortController();
+      requestRef.current = controller;
+      try {
+        for (const file of chosen) {
+          const form = new FormData();
+          form.append("files", file);
+          const response = await fetch(`/api/public/${encodeURIComponent(slug)}/upload`, {
+            method: "POST", body: form, credentials: "same-origin", signal: controller.signal,
+          });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(result.error || "Upload failed. Please retry.");
+          setFiles(current => [...current, ...result.files.map((item, index) => ({
+            ...item, name: item.originalName, id: result.uploadIds[index],
+            range: "", localFile: file,
+            preview: file.type === "application/pdf" ? file : null,
+          }))]);
+          loaded += file.size;
+          setUploadProgress({ loaded, total, names: [file.name], percent: Math.round(loaded / total * 100) });
+        }
+        notify("Files uploaded.");
+      } catch (error) {
+        if (error.name !== "AbortError") setUploadError(error.message || "Upload failed. Please retry.");
+      } finally {
+        if (requestRef.current === controller) requestRef.current = null;
+        setUploadProgress(null);
+      }
+      return;
+    }
     const form = new FormData();
     chosen.forEach((file) => form.append("files", file));
     const xhr = new XMLHttpRequest();
@@ -346,7 +378,7 @@ export default function CustomerPage({ slug, go, notify }) {
                 <div>
                   <h2>Your files</h2>
                   <p>
-                    Upload PDF, Word documents, or images. Up to 200 MB each.
+                    Upload PDF, Word documents, or images. Up to {Math.floor((shop.uploadMaxBytes || 200 * 1024 * 1024) / 1024 / 1024)} MB each.
                   </p>
                 </div>
               </div>
@@ -381,7 +413,7 @@ export default function CustomerPage({ slug, go, notify }) {
                   Drop files here, or <u>browse</u>
                 </b>
                 <span>
-                  {shop.customerPage?.uploadHelp ||
+                  {shop.sequentialUploads ? "PDF, DOC, DOCX, JPG, PNG · Up to 4 MB each" : shop.customerPage?.uploadHelp ||
                     `${accepted} · Up to 200 MB each`}
                 </span>
               </button>

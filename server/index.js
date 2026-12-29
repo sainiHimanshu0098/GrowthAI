@@ -46,6 +46,10 @@ import {
 } from "./models.js";
 import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 import AdmZip from "adm-zip";
+import {
+  hosted, hostedUploadLimit, persistFile, fileInfo, removeFile,
+  sendStoredFile, initializeHostedFiles, cleanHostedFiles,
+} from "./deployment-files.js";
 const production = process.env.NODE_ENV === "production";
 if (
   production &&
@@ -60,7 +64,8 @@ const app = express(),
   port = process.env.PORT || 4000,
   root = path.dirname(fileURLToPath(import.meta.url)),
   uploadDir = path.resolve(
-    process.env.UPLOAD_DIR || path.join(root, "..", "private-uploads"),
+    hosted ? path.join(os.tmpdir(), "growthai-uploads") :
+      process.env.UPLOAD_DIR || path.join(root, "..", "private-uploads"),
   ),
   uri =
     process.env.MONGODB_URI ||
@@ -122,6 +127,7 @@ app.use((req, res, next) => {
   next();
 });
 app.use(express.json({ limit: "100kb" }));
+app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
 app.use(
   session({
     name: "growthai.sid",
@@ -299,7 +305,7 @@ const agentAuth = async (req, res, next) => {
 const upload = multer({
   dest: uploadDir,
   limits: {
-    fileSize: Number(process.env.MAX_FILE_MB || 200) * 1024 * 1024,
+    fileSize: hosted ? hostedUploadLimit : Number(process.env.MAX_FILE_MB || 200) * 1024 * 1024,
     files: 8,
   },
   fileFilter: (req, file, cb) =>
@@ -358,6 +364,8 @@ const publicShop = async (req, res) => {
   }).select("-__v");
   if (!s) return res.status(404).json({ error: "This shop is unavailable." });
   const data = s.toObject();
+  data.uploadMaxBytes = hosted ? hostedUploadLimit : Number(process.env.MAX_FILE_MB || 200) * 1024 * 1024;
+  data.sequentialUploads = hosted;
   const platformSettings = await PlatformSetting.findOne({ key: "platform" });
   data.seasonalTheme = platformSettings?.seasonalTheme || "none";
   data.customerPageDesign = platformSettings?.customerPageDesign || "classic";
@@ -701,7 +709,7 @@ app.get("/api/public/:slug/payment-qr", async (req, res) => {
     status: "active",
   }).select("payment.qrImage");
   if (!shop?.payment?.qrImage) return res.status(404).end();
-  res.sendFile(path.join(qrDir, shop.payment.qrImage));
+  return sendStoredFile(res, qrDir, shop.payment.qrImage, "qr");
 });
 app.post("/api/public/:slug/quote", async (req, res) => {
   const s = await Shop.findOne({ slug: req.params.slug, status: "active" });
@@ -823,7 +831,7 @@ app.post(
         .json({ error: "This shop is not accepting those file types." });
     req.session.uploads ||= {};
     for (const [id, entry] of Object.entries(req.session.uploads))
-      if (!fs.existsSync(path.join(uploadDir, id)))
+      if (!(await fileInfo(uploadDir, id, "customer")))
         delete req.session.uploads[id];
     if (Object.keys(req.session.uploads).length + filesOk.length > 8) {
       for (const f of req.files)
@@ -887,6 +895,15 @@ app.post(
         error:
           "This document could not be counted safely. Save Word files as PDF and upload again; PDFs are counted exactly.",
       });
+    }
+    try {
+      for (const f of filesOk) await persistFile(f, "customer");
+    } catch (error) {
+      for (const f of filesOk) {
+        await removeFile(uploadDir, f.filename, "customer");
+        await fs.promises.unlink(f.path).catch(() => {});
+      }
+      throw error;
     }
     for (const f of files)
       req.session.uploads[f.storedName] = {
@@ -972,14 +989,14 @@ app.post("/api/public/:slug/checkout", async (req, res) => {
     return res.status(400).json({ error: "Upload between 1 and 8 files." });
   let files;
   try {
-    files = uploadIds.map((id) => {
+    files = await Promise.all(uploadIds.map(async (id) => {
       const entry = req.session.uploads?.[id];
       if (!/^[a-f0-9]+$/i.test(id) || !entry || entry.shop !== String(s._id))
         throw new Error(
           "An upload is invalid or expired. Upload the file again.",
         );
-      const fpath = path.join(uploadDir, id);
-      if (!fs.existsSync(fpath))
+      const info = await fileInfo(uploadDir, id, "customer");
+      if (!info)
         throw new Error("An uploaded file expired. Upload it again.");
       const totalPages = Number(entry.pages) || 1;
       const selectedPages = pageSelections?.[id];
@@ -996,12 +1013,12 @@ app.post("/api/public/:slug/checkout", async (req, res) => {
       return {
         originalName: entry.name,
         storedName: id,
-        size: fs.statSync(fpath).size,
+        size: info.size,
         pages: selectedPages === undefined ? totalPages : selectedPages.length,
         selectedPages: selectedPages === undefined ? undefined : selectedPages,
         mime: "application/octet-stream",
       };
-    });
+    }));
   } catch (error) {
     return res.status(400).json({ error: error.message });
   }
@@ -1348,12 +1365,9 @@ app.get("/api/agent/jobs/:id/files/:index", agentAuth, async (req, res) => {
   const index = Number(req.params.index),
     file = Number.isInteger(index) ? job?.files?.[index] : null;
   if (!file) return res.status(404).json({ error: "Print file not found." });
-  const filePath = path.join(uploadDir, file.storedName);
-  if (!fs.existsSync(filePath))
+  if (!(await fileInfo(uploadDir, file.storedName, "customer")))
     return res.status(410).json({ error: "Customer file has expired." });
-  res.download(filePath, path.basename(file.originalName), (error) => {
-    if (error && !res.headersSent) res.status(500).end();
-  });
+  return sendStoredFile(res, uploadDir, file.storedName, "customer", file.originalName);
 });
 app.post("/api/agent/jobs/:id/complete", agentAuth, async (req, res) => {
   const job = await Job.findOne({
@@ -1420,11 +1434,10 @@ app.post(
       return res
         .status(400)
         .json({ error: "Choose a PNG, JPG, or WEBP QR image up to 2 MB." });
+    await persistFile(req.file, "qr");
     const shop = await Shop.findById(req.shopId);
     if (shop.payment?.qrImage)
-      fs.promises
-        .unlink(path.join(qrDir, shop.payment.qrImage))
-        .catch(() => {});
+      await removeFile(qrDir, shop.payment.qrImage, "qr");
     shop.payment = { ...shop.payment, qrImage: req.file.filename };
     await shop.save();
     await audit(
@@ -1440,7 +1453,7 @@ app.post(
 app.get("/api/owner/payment-qr", auth, own, async (req, res) => {
   const shop = await Shop.findById(req.shopId).select("payment.qrImage");
   if (!shop?.payment?.qrImage) return res.status(404).end();
-  res.sendFile(path.join(qrDir, shop.payment.qrImage));
+  return sendStoredFile(res, qrDir, shop.payment.qrImage, "qr");
 });
 registerOwnerOrdersRoutes2(app, {
   Job,
@@ -1660,13 +1673,14 @@ app.post(
       return res
         .status(400)
         .json({ error: "Upload a PNG, JPG, or WebP payment QR image." });
+    await persistFile(req.file, "qr");
     let settings = await PlatformSetting.findOne({ key: "platform" });
     if (!settings) settings = await PlatformSetting.create({ key: "platform" });
     const old = settings.subscriptionPayment?.qrImage;
     settings.subscriptionPayment.qrImage = req.file.filename;
     await settings.save();
     if (old && old !== req.file.filename)
-      fs.promises.unlink(path.join(qrDir, old)).catch(() => {});
+      await removeFile(qrDir, old, "qr");
     await audit(
       req,
       "platform.subscription-payment.qr.updated",
@@ -1683,7 +1697,7 @@ app.get("/api/public/subscription-payment-qr", async (_req, res) => {
   const filename = settings?.subscriptionPayment?.qrImage;
   if (!filename || path.basename(filename) !== filename)
     return res.status(404).end();
-  res.sendFile(path.join(qrDir, filename));
+  return sendStoredFile(res, qrDir, filename, "qr");
 });
 registerAdminReportsRoutes(app, { Job, admin, auth });
 app.get("/api/admin/customer-page", auth, admin, async (req, res) => {
@@ -1937,6 +1951,7 @@ app.use((err, req, res, next) => {
 });
 const retentionMs = 60 * 60 * 1000;
 async function cleanupExpiredFiles() {
+  if (hosted) return cleanHostedFiles(Job);
   const cutoff = Date.now() - retentionMs;
   let removed = 0;
   const entries = await fs.promises.readdir(uploadDir, { withFileTypes: true });
@@ -1974,6 +1989,7 @@ async function cleanupExpiredFiles() {
 }
 async function seed() {
   if (await User.countDocuments()) return;
+  if (hosted && production) return;
   if (production)
     throw new Error(
       "Production database has no admin. Provision an admin account securely before starting the API.",
@@ -2047,18 +2063,24 @@ async function seed() {
 }
 try {
   await databasePromise;
+  await initializeHostedFiles();
   await seed();
   await cleanupExpiredFiles();
-  const timer = setInterval(
-    () =>
-      cleanupExpiredFiles().catch((e) =>
-        console.error("File cleanup failed:", e.message),
-      ),
-    60 * 1000,
-  );
-  timer.unref();
-  app.listen(port, () => console.log("Growth Ai API listening on " + port));
+  if (!hosted) {
+    const timer = setInterval(
+      () =>
+        cleanupExpiredFiles().catch((e) =>
+          console.error("File cleanup failed:", e.message),
+        ),
+      60 * 1000,
+    );
+    timer.unref();
+    app.listen(port, () => console.log("Growth Ai API listening on " + port));
+  }
 } catch (e) {
   console.error("MongoDB startup failed:", e.message);
+  if (hosted) throw e;
   process.exit(1);
 }
+
+export default app;
