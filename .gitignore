@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+private-uploads/
+backups/
+npm-debug.log*
+print-agent/print-agent-config.json

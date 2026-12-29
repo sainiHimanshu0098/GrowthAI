@@ -1,0 +1,404 @@
+/* Keep the workspace navigation still while the selected page owns scrolling. */
+@media (min-width: 721px) {
+  .app-shell {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .app-shell > .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .app-shell > .main-area {
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+}
+@media (max-width: 720px) {
+  .app-shell {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+  .app-shell > .main-area {
+    height: auto;
+    overflow: visible;
+  }
+}
+.admin-payment-settings-form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+}
+.admin-payment-settings-form > label > input[type="file"] {
+  width: min(100%, 420px);
+  min-height: 44px;
+  padding: 6px;
+  border: 1px solid #3b4a3e;
+  border-radius: 10px;
+  color: #edf1e8;
+  background: #18231b;
+  font:
+    500 13px "DM Sans",
+    sans-serif;
+}
+.admin-payment-settings-form
+  > label
+  > input[type="file"]::file-selector-button {
+  min-height: 30px;
+  margin-right: 10px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 7px;
+  color: #f5f7f0;
+  background: #326349;
+  font:
+    700 12px "DM Sans",
+    sans-serif;
+  cursor: pointer;
+}
+.admin-payment-settings-form > label > span small {
+  display: inline;
+  font-size: 11px;
+}
+.admin-payment-settings-form .admin-settings-footer {
+  grid-column: 1 / -1;
+}
+@media (max-width: 760px) {
+  .admin-payment-settings-form {
+    grid-template-columns: 1fr;
+  }
+  .admin-payment-settings-form .admin-settings-footer {
+    grid-column: auto;
+  }
+}
+.admin-profile-form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+  row-gap: 0;
+}
+.admin-profile-form > label > input:not([type="checkbox"]) {
+  width: 100%;
+  max-width: none;
+}
+.admin-profile-form .admin-settings-footer {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+}
+.admin-profile-form .admin-otp-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.admin-profile-form .admin-otp-row input {
+  min-width: 0;
+  flex: 1;
+}
+.admin-shell .sidebar {
+  padding: 18px 14px 12px;
+}
+.admin-shell .sidebar .workspace-label {
+  margin-top: 24px;
+}
+.admin-shell .sidebar .nav-caption {
+  margin-top: 22px;
+}
+.admin-shell .sidebar nav {
+  gap: 2px;
+}
+.admin-shell .sidebar nav a {
+  height: 35px;
+}
+.admin-shell .sidebar .help-box {
+  padding: 10px;
+  margin-bottom: 8px;
+}
+@media (max-height: 980px) and (min-width: 721px) {
+  .admin-shell .sidebar .help-box {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .admin-profile-form {
+    grid-template-columns: 1fr;
+  }
+  .admin-profile-form .admin-settings-footer {
+    grid-column: auto;
+  }
+  .admin-profile-form .admin-otp-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+.admin-shops-panel > .table-wrap {
+  overflow-x: auto;
+  border-radius: 0 0 14px 14px;
+}
+.admin-shops-panel table {
+  width: 100%;
+  min-width: 1180px;
+  table-layout: fixed;
+}
+.admin-shops-panel th,
+.admin-shops-panel td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+.admin-shops-panel th:nth-child(1) {
+  width: 19%;
+}
+.admin-shops-panel th:nth-child(2) {
+  width: 14%;
+}
+.admin-shops-panel th:nth-child(3) {
+  width: 12%;
+}
+.admin-shops-panel th:nth-child(4) {
+  width: 9%;
+}
+.admin-shops-panel th:nth-child(5) {
+  width: 8%;
+}
+.admin-shops-panel th:nth-child(6) {
+  width: 11%;
+}
+.admin-shops-panel th:nth-child(7) {
+  width: 13%;
+}
+.admin-shops-panel th:nth-child(8) {
+  width: 14%;
+}
+.admin-shops-panel .shop-plan-select {
+  width: 100%;
+  min-width: 0;
+  max-width: 190px;
+}
+.admin-shops-panel .shop-srn-chip {
+  width: fit-content;
+  max-width: 100%;
+  white-space: nowrap;
+}
+.subscription-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 38px;
+  padding: 5px 10px 5px 7px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font:
+    750 11px "DM Sans",
+    sans-serif;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+.subscription-switch.active {
+  color: #b9ecc9;
+  background: #173e2c;
+  border-color: #34734e;
+}
+.subscription-switch.inactive {
+  color: #ffd0c5;
+  background: #492923;
+  border-color: #9a5142;
+}
+.switch-track {
+  display: inline-flex;
+  align-items: center;
+  width: 34px;
+  height: 20px;
+  padding: 2px;
+  border-radius: 999px;
+  background: #a94436;
+  transition: background 0.18s ease;
+}
+.subscription-switch.active .switch-track {
+  background: #3b9a61;
+}
+.switch-thumb {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px #0004;
+  transition: transform 0.18s ease;
+}
+.subscription-switch.active .switch-thumb {
+  transform: translateX(14px);
+}
+.subscription-switch:focus-visible,
+.admin-account-dropdown summary:focus-visible {
+  outline: 3px solid #8ec6a0;
+  outline-offset: 2px;
+}
+.admin-account-controls {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.admin-account-select {
+  appearance: none;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 28px 0 10px;
+  border: 1px solid #55785d;
+  border-radius: 9px;
+  color: #eff7ed;
+  background-color: #294632;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23d7ead8' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  font:
+    750 11px "DM Sans",
+    sans-serif;
+  cursor: pointer;
+}
+.admin-account-select:hover,
+.admin-account-select:focus {
+  border-color: #8ec69a;
+  outline: 0;
+  box-shadow: 0 0 0 3px #83bd8b24;
+}
+.admin-account-select option {
+  color: #eaf2e8;
+  background: #26372a;
+}
+.admin-shop-details-link {
+  min-height: 28px;
+  border: 1px solid #405346;
+  border-radius: 8px;
+  color: #d4e1d3;
+  background: #252f27;
+  text-align: left;
+  padding: 0 10px;
+  font:
+    700 10px "DM Sans",
+    sans-serif;
+  cursor: pointer;
+}
+.admin-shop-details-link:hover {
+  border-color: #72a67b;
+  background: #304638;
+}
+.subscription-switch {
+  min-height: 32px;
+  gap: 7px;
+  padding: 4px 9px 4px 6px;
+}
+.switch-track {
+  width: 30px;
+  height: 18px;
+}
+.switch-thumb {
+  width: 14px;
+  height: 14px;
+}
+.subscription-switch.active .switch-thumb {
+  transform: translateX(12px);
+}
+/* Keep newly added subscription UI in step with the owner workspace theme. */
+html[data-theme="dark"] .owner-layout .subscription-purchase {
+  background: #202a22;
+  border-color: #344338;
+  color: #e5ece2;
+}
+html[data-theme="dark"] .owner-layout .subscription-purchase .panel-head {
+  border-color: #344338;
+}
+html[data-theme="dark"] .owner-layout .subscription-purchase .panel-head h2,
+html[data-theme="dark"] .owner-layout .subscription-upi form > b {
+  color: #edf3e9;
+}
+html[data-theme="dark"] .owner-layout .subscription-purchase .panel-head p {
+  color: #aab7a8;
+}
+html[data-theme="dark"] .owner-layout .subscription-plan-cards > button {
+  color: #e5ede2;
+  border-color: #3a4b3c;
+  background: #253229;
+}
+html[data-theme="dark"] .owner-layout .subscription-plan-cards > button:hover {
+  border-color: #62846a;
+  background: #2c3d30;
+}
+html[data-theme="dark"]
+  .owner-layout
+  .subscription-plan-cards
+  > button.selected {
+  color: #eff8ec;
+  border-color: #55a878;
+  background: #294535;
+  box-shadow: inset 0 0 0 1px #55a87855;
+}
+html[data-theme="dark"] .owner-layout .subscription-plan-cards > button small,
+html[data-theme="dark"] .owner-layout .subscription-upi small {
+  color: #aab8a9;
+}
+html[data-theme="dark"] .owner-layout .subscription-method-tabs button {
+  color: #c8d5c7;
+  border-color: #3b4b3d;
+  background: #202b22;
+}
+html[data-theme="dark"] .owner-layout .subscription-method-tabs button.active {
+  color: #d9f2df;
+  border-color: #55a878;
+  background: #294535;
+}
+html[data-theme="dark"] .owner-layout .subscription-upi {
+  border-color: #394a3c;
+  background: #19251c;
+}
+html[data-theme="dark"] .owner-layout .subscription-upi form > span {
+  color: #8fd0a0;
+}
+html[data-theme="dark"] .owner-layout .subscription-upi form label {
+  color: #c0cdbf;
+}
+html[data-theme="dark"] .owner-layout .subscription-upi form input {
+  color: #edf3e9;
+  border-color: #3a4b3d;
+  background: #202c23;
+}
+html[data-theme="dark"] .owner-layout .subscription-upi form input:focus {
+  border-color: #65b580;
+  box-shadow: 0 0 0 3px #65b5802a;
+}
+html[data-theme="dark"] .owner-layout .subscription-payment-pending {
+  color: #f2dfa7;
+  border-color: #6b5b32;
+  background: #352f1e;
+}
+html[data-theme="dark"] .owner-layout .subscription-payment-pending span,
+html[data-theme="dark"] .owner-layout .subscription-payment-pending small {
+  color: #d7c994;
+}
+html[data-theme="dark"] .owner-layout .subscription-payment-history.approved {
+  color: #c6ebd0;
+  border: 1px solid #386349;
+  background: #203a2b;
+}
+html[data-theme="dark"] .owner-layout .subscription-payment-history.rejected {
+  color: #f0c3b8;
+  border: 1px solid #70453d;
+  background: #3b2926;
+}
+@media (max-width: 760px) {
+  .admin-shops-panel .panel-head {
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .admin-shops-panel .panel-head > button {
+    flex-shrink: 0;
+  }
+}

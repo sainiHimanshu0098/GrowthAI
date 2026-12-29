@@ -1,0 +1,13 @@
+.printable-doc-preview { max-height: 75vh; overflow: auto; background: #dce4de; padding: 12px; border-radius: 9px; }
+.printable-doc-sheet { box-sizing: border-box; background: white; color: #222; line-height: 1.5; overflow-wrap: anywhere; }
+.printable-doc-sheet h2 { margin: 0 0 .45em; font-size: 1.7em; }
+.printable-doc-subtitle { margin: 0 0 1em; color: #555; }
+.printable-doc-body { white-space: pre-wrap; }
+#printable-doc-root { display: none; }
+@media print {
+  body:has(> #printable-doc-root) > * { display: none !important; }
+  body:has(> #printable-doc-root) > #printable-doc-root { display: block !important; }
+  body:has(> #printable-doc-root) > #printable-doc-root, body:has(> #printable-doc-root) > #printable-doc-root * { visibility: visible !important; }
+  body:has(> #printable-doc-root) { margin: 0 !important; padding: 0 !important; background: white !important; }
+  #printable-doc-root .printable-doc-sheet { min-height: 0 !important; }
+}

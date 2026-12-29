@@ -1,0 +1,27 @@
+.smart-print-panel, .smart-studio {
+  border: 1px solid #b8d8d2;
+  border-radius: 18px;
+  padding: clamp(16px, 3vw, 26px);
+  background: var(--panel-bg, #f0f8f6);
+  color: var(--text-primary, #213c38);
+  margin: 16px 0;
+}
+.smart-print-heading span { font-size: .72rem; letter-spacing: .13em; color: #087d70; font-weight: 800; }
+.smart-print-heading h2, .smart-studio h2 { margin: 5px 0; }
+.smart-print-heading p, .smart-print-block p { margin: 6px 0; line-height: 1.5; }
+.smart-print-block { padding: 15px 0; border-top: 1px solid #86a99e55; margin-top: 10px; }
+.smart-print-block h3 { margin: 0 0 8px; font-size: 1rem; }
+.smart-print-block label { display: grid; gap: 6px; font-size: .9rem; }
+.smart-print-block input { width: 100%; box-sizing: border-box; padding: 11px; border: 1px solid #83a69e; border-radius: 9px; color: inherit; background: transparent; }
+.smart-print-block button, .smart-studio-tabs button {
+  background: #e0f2ed; color: #145c50; border: 1px solid #9bc8bb;
+  padding: 9px 13px; border-radius: 10px; font-weight: 650; cursor: pointer; margin-top: 8px;
+}
+.smart-print-block button:hover, .smart-studio-tabs button:hover,
+.smart-studio-tabs button[aria-pressed="true"] { background: #167766; color: white; }
+.smart-print-block small, .smart-studio-tabs small { display: block; opacity: .85; margin-top: 6px; }
+.smart-check-result, .smart-suggestion { padding: 10px; border-left: 3px solid #269982; margin-top: 8px; overflow-wrap: anywhere; }
+.smart-studio-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+html[data-theme="dark"] .smart-print-panel, html[data-theme="dark"] .smart-studio { background: #20332e; color: #e2f0e9; border-color: #405d50; }
+html[data-theme="dark"] .smart-print-heading span { color: #71d7bd; }
+@media (prefers-reduced-motion: reduce) { .smart-print-block button, .smart-studio-tabs button { transition: none; } }

@@ -1,0 +1,148 @@
+/* Shared workspace colors follow the selected application theme. Document
+   canvases, QR codes and printable sheets retain their actual output colors. */
+:root {
+  --ui-surface: #ffffff;
+  --ui-raised: #f3f7f4;
+  --ui-input: #f8faf8;
+  --ui-border: #d5dfd7;
+  --ui-text: #25342a;
+  --ui-muted: #526558;
+  --ui-accent: #286b53;
+  --ui-active: #e4f1e8;
+}
+html[data-theme="dark"] {
+  --ui-surface: #202a22;
+  --ui-raised: #28352b;
+  --ui-input: #19231c;
+  --ui-border: #405044;
+  --ui-text: #e4ece1;
+  --ui-muted: #adbdac;
+  --ui-accent: #87c5a2;
+  --ui-active: #314b39;
+}
+@media screen {
+  html[data-theme="dark"] :is(.studio-tool,.rm-app,.name-date-editor,.master-tool-screen,.master-app-launcher) {
+    color: var(--ui-text);
+    color-scheme: dark;
+  }
+  html[data-theme="dark"] :is(.studio-heading h2,.studio-box h3,.rm-app > .rm-top h2,.rm-box h3,.rm-box summary,.name-date-controls h3,.master-app-header h2) {
+    color: var(--ui-text);
+  }
+  html[data-theme="dark"] :is(.studio-heading p,.studio-note,.rm-top p,.rm-box p,.name-date-stage small,.name-date-zoom,.master-app-section > h3,.master-app-empty) {
+    color: var(--ui-muted);
+  }
+  html[data-theme="dark"] :is(.studio-box,.studio-item,.rm-box,.rm-row,.name-date-toolbar,.name-date-controls section,.master-app-launcher,.master-app-card,.master-app-search) {
+    background: var(--ui-surface);
+    border-color: var(--ui-border);
+    color: var(--ui-text);
+    box-shadow: none;
+  }
+  html[data-theme="dark"] :is(.studio-drop,.studio-preview,.rm-preview-scroll,.name-date-stage,.name-date-datebox,.name-date-hint,.name-date-move,.name-date-photo-frame) {
+    background: var(--ui-input);
+    border-color: var(--ui-border);
+    color: var(--ui-muted);
+  }
+  html[data-theme="dark"] :is(.studio-control input:not([type="checkbox"]):not([type="range"]),.studio-control select,.studio-tool textarea,.rm-field input:not([type="range"]),.rm-field select,.rm-field textarea,.rm-import-text,.name-date-controls input:not([type="range"]),.name-date-controls select,.name-date-toolbar select) {
+    background-color: var(--ui-input);
+    border-color: var(--ui-border);
+    color: var(--ui-text);
+  }
+  html[data-theme="dark"] :is(.studio-control input,.studio-tool textarea,.rm-field input,.rm-field textarea,.name-date-controls input,.master-app-search input)::placeholder {
+    color: var(--ui-muted);
+    opacity: 1;
+  }
+  html[data-theme="dark"] :is(.studio-tool button:not(.active):not(.studio-primary),.rm-app button:not(.rm-primary),.rm-file,.name-date-pills button:not(.selected),.name-date-style-row > button:not(.selected),.name-date-move button) {
+    background: var(--ui-raised);
+    border-color: var(--ui-border);
+    color: var(--ui-text);
+  }
+  html[data-theme="dark"] :is(.studio-tool button:not(.active):not(.studio-primary):hover,.rm-app button:not(.rm-primary):hover,.master-app-card:hover) {
+    background: var(--ui-active);
+    border-color: var(--ui-accent);
+  }
+  html[data-theme="dark"] :is(.rm-app .rm-template.selected,.name-date-pills button.selected,.name-date-style-row > button.selected) {
+    background: var(--ui-active);
+    border-color: var(--ui-accent);
+    color: var(--ui-text);
+  }
+  html[data-theme="dark"] :is(.studio-tool .studio-primary,.studio-tool .active,.studio-file,.rm-app .rm-primary) {
+    background: #28765e;
+    border-color: #4b9478;
+    color: #fff;
+  }
+  html[data-theme="dark"] :is(.master-app-open,.master-app-icon,.master-app-search input,.name-date-controls label,.name-date-datebox label) {
+    color: var(--ui-text);
+  }
+  html[data-theme="dark"] :is(.rm-notice,.studio-note,.name-date-hint) {
+    color: var(--ui-muted);
+  }
+  html[data-theme="dark"] .rm-notice { background: var(--ui-active); }
+  html[data-theme="dark"] .studio-error { color: #ffb3ae; }
+  /* Legacy Master Module tools */
+  html[data-theme="dark"] .master-tool-screen :is(.master-controls,.master-preview,.master-sliders,.master-calc-panel,.age-input-card,.age-birthday-card,.age-stat-grid article,.age-result-empty,.age-error,.zip-creator-card,.zip-selected-files,.zip-benefits article,.omr-control-card,.notebook-card,.pbs-card,.redact-card,.pbs-preview,.redact-preview,.pbs-empty,.redact-empty,.pst-workspace,.pst-controls,.pst-preview) {
+    background: var(--ui-surface);
+    border-color: var(--ui-border);
+    color: var(--ui-text);
+  }
+  html[data-theme="dark"] .master-tool-screen :is(.master-controls,.master-preview,.master-sliders,.age-input-card,.zip-creator-card,.omr-control-card,.notebook-card,.pbs-card,.redact-card,.pst-controls) :is(h2,h3,h4,label,small,p) {
+    color: var(--ui-text);
+  }
+  html[data-theme="dark"] .master-tool-screen :is(.master-controls,.master-sliders,.age-input-card,.zip-creator-card,.omr-control-card,.notebook-card,.pbs-card,.redact-card,.pst-controls,.master-utility-fields) :is(input:not([type="range"]):not([type="checkbox"]),select,textarea) {
+    background-color: var(--ui-input);
+    border-color: var(--ui-border);
+    color: var(--ui-text);
+  }
+  html[data-theme="dark"] .master-tool-screen :is(.omr-select-row,.omr-count-buttons button:not(.selected),.omr-preview-heading small,.age-mode-tabs,.age-mode-tabs button:not(.selected),.age-date-presets button,.notebook-patterns button:not(.selected),.notebook-mode-tabs button:not(.selected),.pbs-presets button:not(.active),.redact-modes button:not(.active),.pbs-drop,.redact-drop,.zip-dropzone,.pst-drop) {
+    background: var(--ui-raised);
+    border-color: var(--ui-border);
+    color: var(--ui-text);
+  }
+  /* Workspace panels and form controls outside Master Module. */
+  html[data-theme="dark"] .admin-shell {
+    background: #161d18;
+    color: var(--ui-text);
+  }
+  html[data-theme="dark"] .admin-shell .sidebar nav a.active {
+    background: var(--ui-active);
+    color: var(--ui-text);
+    box-shadow: inset 3px 0 var(--ui-accent);
+  }
+  html[data-theme="dark"] .admin-shell :is(.admin-create-form,.admin-quick-search,.admin-notice-popover,.admin-report-stat,.admin-shop-detail-grid article,.admin-settings-card) {
+    background: var(--ui-surface);
+    border-color: var(--ui-border);
+    color: var(--ui-text);
+  }
+  html[data-theme="dark"] .owner-layout :is(.ow-btn.secondary,.paper-chips button,.printer-setup-card,.printer-connection-help,.profile-qr-card,.profile-link-box) {
+    background: var(--ui-raised);
+    border-color: var(--ui-border);
+    color: var(--ui-text);
+  }
+  html[data-theme="dark"] .admin-shell :is(.workspace,.panel,.stat-card,.admin-plan-card,.dash-top,.sidebar,.admin-settings-card) {
+    background-color: var(--ui-surface);
+    border-color: var(--ui-border);
+    color: var(--ui-text);
+  }
+  html[data-theme="dark"] .admin-shell :is(.dash-heading h1,.panel-head h2,.stat-card strong,.panel h3,.panel label,.sidebar nav a) {
+    color: var(--ui-text);
+  }
+  html[data-theme="dark"] .admin-shell :is(.dash-heading p,.panel-head p,.stat-card small,.panel .muted) {
+    color: var(--ui-muted);
+  }
+  html[data-theme="dark"] :is(.admin-shell,.owner-layout,.customer-page) :is(input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]),select,textarea) {
+    color: var(--ui-text);
+    background-color: var(--ui-input);
+    border-color: var(--ui-border);
+    color-scheme: dark;
+  }
+  html[data-theme="dark"] .admin-shell :is(th,.admin-table-head) {
+    background: var(--ui-input);
+    color: var(--ui-muted);
+    border-color: var(--ui-border);
+  }
+  html[data-theme="dark"] .admin-shell :is(td,.panel hr) { border-color: var(--ui-border); }
+  html[data-theme="dark"] .admin-shell td { color: var(--ui-text); }
+  html[data-theme="dark"] :is(.studio-tool,.rm-app,.name-date-editor,.master-tool-screen) :is(button,input,select,textarea):focus-visible {
+    outline: 2px solid var(--ui-accent);
+    outline-offset: 2px;
+  }
+}
