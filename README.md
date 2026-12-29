@@ -17,11 +17,6 @@ The API listens on port 4000 by default. Vite proxies `/api` and private upload 
 
 The first API startup seeds a sample shop, plans, and two accounts if the database has no users:
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Shop owner | `owner@demo.com` | `print1234` |
-| Platform admin | `admin@demo.com` | `print1234` |
-
 Customer page: `http://localhost:5173/shop/cedar-ink`.
 
 ## Payments and printing
@@ -50,7 +45,6 @@ Useful routes:
 ## Backups and deployment notes
 
 Back up MongoDB with `mongodump --uri="$MONGODB_URI" --out ./backups/<date>` and restore with `mongorestore --uri="$MONGODB_URI" ./backups/<date>`. Back up private uploads separately or move them to encrypted private object storage with lifecycle expiration and short-lived signed downloads. Use HTTPS, secure session secrets, rate limiting, CSRF protections appropriate to the deployment, and production monitoring before handling real customer documents or payments.
-
 
 ## Email password verification
 
