@@ -312,30 +312,24 @@ export default function AdminShops({
                             );
                             return;
                           }
-                          if (action === "archive") {
-                            const archived = !shop.archivedAt;
-                            if (
-                              !window.confirm(
-                                (archived ? "Archive " : "Restore ") +
-                                  shop.name +
-                                  "?",
-                              )
-                            )
+                          if (action === "delete") {
+                            const confirmation = window.prompt(
+                              "Permanently delete " + shop.name +
+                                " and its accounts, orders and uploaded files? Payment and audit records will be retained. Type the shop name to confirm.",
+                            );
+                            if (confirmation !== shop.name) {
+                              if (confirmation !== null) notify("Shop name did not match. Nothing deleted.");
                               return;
+                            }
                             try {
-                              await api(
-                                "/admin/shops/" + shop._id + "/archive",
-                                {
-                                  method: "PATCH",
-                                  body: JSON.stringify({ archived }),
-                                },
-                              );
+                              const result = await api("/admin/shops/" + shop._id, {
+                                method: "DELETE",
+                                body: JSON.stringify({ confirmation }),
+                              });
                               await onCreated();
-                              notify(
-                                archived
-                                  ? "Shop archived; history retained."
-                                  : "Shop restored.",
-                              );
+                              notify(result.filesPending
+                                ? "Shop deleted. Some files could not be removed."
+                                : "Shop permanently deleted.");
                             } catch (error) {
                               notify(error.message);
                             }
@@ -350,9 +344,7 @@ export default function AdminShops({
                             ? "Suspend shop"
                             : "Reactivate shop"}
                         </option>
-                        <option value="archive">
-                          {shop.archivedAt ? "Restore shop" : "Archive shop"}
-                        </option>
+                        <option value="delete">Delete shop</option>
                       </select>
                       <button
                         className="admin-shop-details-link"

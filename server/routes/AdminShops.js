@@ -171,8 +171,32 @@ export function registerAdminShopsRoutes2(
 
 export function registerAdminShopsRoutes3(
   app,
-  { Plan, Shop, admin, audit, auth },
+  { Plan, Shop, Job, User, admin, audit, auth, mongoose, removeShopFile },
 ) {
+  app.delete("/api/admin/shops/:id", auth, admin, async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id))
+      return res.status(400).json({ error: "Invalid shop id." });
+    const shop = await Shop.findById(req.params.id);
+    if (!shop) return res.status(404).json({ error: "Shop not found." });
+    if (req.body?.confirmation !== shop.name)
+      return res.status(400).json({ error: "Shop name confirmation did not match." });
+
+    const jobs = await Job.find({ shop: shop._id }).select("files.storedName").lean();
+    const files = jobs.flatMap((job) =>
+      (job.files || []).map((file) => ({ name: file.storedName, kind: "customer" })),
+    );
+    if (shop.payment?.qrImage) files.push({ name: shop.payment.qrImage, kind: "qr" });
+
+    await Job.deleteMany({ shop: shop._id });
+    await User.deleteMany({ shop: shop._id, role: { $in: ["owner", "staff"] } });
+    await Shop.deleteOne({ _id: shop._id });
+    const cleanup = await Promise.allSettled(
+      files.filter((file) => file.name).map((file) => removeShopFile(file.name, file.kind)),
+    );
+    await audit(req, "shop.deleted", shop.slug, "Shop permanently deleted by admin", shop._id)
+      .catch((error) => console.error("Shop deletion audit failed:", error.message));
+    res.json({ ok: true, filesPending: cleanup.some((result) => result.status === "rejected") });
+  });
   app.patch(
     "/api/admin/shops/:id/subscription",
     auth,

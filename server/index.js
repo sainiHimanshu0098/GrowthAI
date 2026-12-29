@@ -1931,7 +1931,10 @@ app.patch(
     }
   },
 );
-registerAdminShopsRoutes3(app, { Plan, Shop, admin, audit, auth });
+registerAdminShopsRoutes3(app, {
+  Plan, Shop, Job, User, admin, audit, auth, mongoose,
+  removeShopFile: (name, kind) => removeFile(kind === "qr" ? qrDir : uploadDir, name, kind),
+});
 registerAdminPlansRoutes(app, { Plan, Shop, admin, audit, auth });
 
 registerAdminOrdersRoutes(app, { Job, admin, audit, auth });
