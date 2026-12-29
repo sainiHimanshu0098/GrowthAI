@@ -16,7 +16,6 @@ import CustomerFile from "./CustomerFile.jsx";
 import CreditCardIcon from "./CreditCardIcon.jsx";
 import checkoutKey from "./checkoutKey.jsx";
 import PaymentDialog from "./PaymentDialog.jsx";
-import SmartPrintPanel from "./SmartPrintPanel.jsx";
 export default function CustomerPage({ slug, go, notify }) {
   const [shop, setShop] = useState(null);
   const [files, setFiles] = useState([]);
@@ -276,14 +275,6 @@ export default function CustomerPage({ slug, go, notify }) {
   const updateRange = (id, range) => setFiles(current =>
     current.map(item => item.id === id ? { ...item, range } : item)
   );
-  const applyOptions = (values) => {
-    if (values.paper) setPaper(values.paper);
-    if (values.color) setColor(values.color);
-    if (values.sides) setSides(values.sides);
-    if (values.orientation) setOrientation(values.orientation);
-    if (values.copies) setCopies(values.copies);
-    setReviewing(false);
-  };
   const submitOrder = async () => {
     if (!quote || quote.quotaExceeded || quoteError || !preparedFiles.length)
       return;
@@ -460,9 +451,6 @@ export default function CustomerPage({ slug, go, notify }) {
                 />
               ))}
             </section>
-            <SmartPrintPanel files={files} preparedFiles={preparedFiles} shop={shop}
-              slug={slug} options={{ paper, color, sides, copies, orientation }}
-              quote={quote} onApply={applyOptions} onRange={updateRange} />
             <section className="customer-step-card">
               <div className="customer-section-title">
                 <span>02</span>
