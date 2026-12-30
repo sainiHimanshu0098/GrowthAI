@@ -1,4 +1,5 @@
 import AdminShops from "./AdminShops.jsx";
+import AdminShopTime from "./AdminShopTime.jsx";
 import AdminPlans from "./AdminPlans.jsx";
 import AdminCustomerRecords from "./AdminCustomerRecords.jsx";
 import AdminThemes from "./AdminThemes.jsx";
@@ -60,6 +61,19 @@ export default function Admin({
   useEffect(() => {
     refresh();
   }, []);
+  useEffect(() => {
+    if (tab !== "shop-time") return;
+    const update = () => api("/admin/overview")
+      .then(setData)
+      .catch((error) => notify(error.message));
+    update();
+    const timer = setInterval(update, 30000);
+    window.addEventListener("focus", update);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", update);
+    };
+  }, [tab]);
   useEffect(() => {
     if (tab === "overview")
       api("/admin/jobs?page=" + (jobsPage + 1) + "&limit=10")
@@ -140,7 +154,7 @@ export default function Admin({
     };
   }, [query]);
   const active =
-      tab === "overview"
+      tab === "shop-time" ? "Shop time" : tab === "overview"
         ? "Overview"
         : tab === "shops"
           ? "Shops"
@@ -162,7 +176,7 @@ export default function Admin({
                           ? "Admin profile"
                           : "Audit log",
     title =
-      tab === "overview"
+      tab === "shop-time" ? "Shop time" : tab === "overview"
         ? "Admin dashboard"
         : tab === "shops"
           ? "Shop directory"
@@ -336,6 +350,8 @@ export default function Admin({
             go={go}
             notify={notify}
           />
+        ) : tab === "shop-time" ? (
+          <AdminShopTime shops={data?.shops || []} loading={!data} />
         ) : tab === "shops" ? (
           <AdminShops
             shops={data?.shops || []}

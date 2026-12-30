@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ChevronRight,
   CircleHelp,
+  Clock,
   FileText,
   Globe,
   LayoutDashboard,
@@ -36,6 +37,7 @@ export default function Shell({
     ? [
         ["Overview", LayoutDashboard, "/admin"],
         ["Shops", Store, "/admin?tab=shops"],
+        ["Shop time", Clock, "/admin?tab=shop-time"],
         ["Plans", BriefcaseBusiness, "/admin?tab=plans"],
         ["Customer orders", FileText, "/admin?tab=customers"],
         ["Reports", BarChart3, "/admin?tab=reports"],

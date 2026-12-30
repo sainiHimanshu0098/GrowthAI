@@ -211,29 +211,11 @@ export default function AdminShops({
                     </small>
                   </td>
                   <td>
-                    <select
-                      className="shop-plan-select"
-                      aria-label={"Plan for " + shop.name}
-                      value={
-                        plans.find((plan) => plan.name === shop.plan)?._id || ""
-                      }
-                      onChange={(event) =>
-                        saveSubscription(
-                          shop,
-                          event.target.value,
-                          shop.subscriptionStatus || "active",
-                        )
-                      }
-                    >
-                      <option value="">{shop.plan}</option>
-                      {plans
-                        .filter((plan) => plan.enabled !== false)
-                        .map((plan) => (
-                          <option key={plan._id} value={plan._id}>
-                            {plan.name} · {money(plan.price)}
-                          </option>
-                        ))}
-                    </select>
+                    <span className="shop-plan-label">
+                      {shop.subscriptionStatus === "trial"
+                        ? "Free trial"
+                        : shop.plan || "No plan"}
+                    </span>
                   </td>
                   <td>
                     <button
@@ -264,7 +246,9 @@ export default function AdminShops({
                       <span>{active ? "Active" : "Inactive"}</span>
                     </button>
                   </td>
-                  <td>{date(shop.renewal)}</td>
+                  <td>{(shop.subscriptionStatus === "trial" ? shop.trialEndsAt : shop.renewal)
+                    ? date(shop.subscriptionStatus === "trial" ? shop.trialEndsAt : shop.renewal)
+                    : "—"}</td>
                   <td>{activity.orders || 0}</td>
                   <td>
                     <b>{activity.printedPages || 0}</b>

@@ -1,0 +1,13 @@
+.shop-plan-label,
+.shop-time-status {
+  display: inline-block;
+  padding: 6px 11px;
+  border: 1px solid #779985;
+  border-radius: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.shop-time-table td { white-space: nowrap; }
+.shop-time-status { color: #398260; }
+.shop-time-status.muted { color: #b06b45; border-color: #b68b73; }
+.shop-time-empty { padding: 16px 20px; }
