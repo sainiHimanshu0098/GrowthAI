@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Check, ShieldCheck } from "lucide-react";
+import { Check, ShieldCheck, Mail } from "lucide-react";
+import "../styles/account-fields.css";
 import { api } from "../shared/helpers.js";
 export default function AdminProfile({ user, notify, onUserChange }) {
   const [name, setName] = useState(user?.name || ""),
@@ -78,6 +79,7 @@ export default function AdminProfile({ user, notify, onUserChange }) {
         <label>
           <span>New password</span>
           <input
+            className="account-password-input"
             type="password"
             autoComplete="new-password"
             minLength="8"
@@ -95,6 +97,7 @@ export default function AdminProfile({ user, notify, onUserChange }) {
             <span>Email verification code</span>
             <div className="admin-otp-row">
               <input
+                className="account-code-input"
                 inputMode="numeric"
                 maxLength="6"
                 value={otp}
@@ -105,10 +108,11 @@ export default function AdminProfile({ user, notify, onUserChange }) {
               />
               <button
                 type="button"
-                className="btn link"
+                className="btn link account-code-button"
                 onClick={sendCode}
                 disabled={busy}
               >
+                <Mail size={16} aria-hidden="true" />
                 {sent ? "Send another code" : "Send email code"}
               </button>
             </div>

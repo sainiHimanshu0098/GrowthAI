@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Check, Settings } from "lucide-react";
+import { Check, Settings, Mail } from "lucide-react";
+import "../styles/account-fields.css";
 import { api } from "./helpers.js";
 import ModuleHeading from "./ModuleHeading.jsx";
 export default function AccountSettings({ user, notify }) {
@@ -74,6 +75,7 @@ export default function AccountSettings({ user, notify }) {
         <label className="owner-field">
           New password
           <input
+            className="account-password-input"
             type="password"
             minLength="8"
             autoComplete="new-password"
@@ -86,6 +88,7 @@ export default function AccountSettings({ user, notify }) {
           <label className="owner-field">
             Email verification code
             <input
+              className="account-code-input"
               inputMode="numeric"
               autoComplete="one-time-code"
               maxLength="6"
@@ -98,10 +101,11 @@ export default function AccountSettings({ user, notify }) {
           </label>
           <button
             type="button"
-            className="ow-btn secondary"
+            className="ow-btn secondary account-code-button"
             disabled={sending}
             onClick={sendCode}
           >
+            <Mail size={16} aria-hidden="true" />
             {sending
               ? "Sending…"
               : codeSent
