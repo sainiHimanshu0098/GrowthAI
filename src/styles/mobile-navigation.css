@@ -1,0 +1,33 @@
+.mobile-nav-backdrop,
+.mobile-nav-close { display: none; }
+
+@media (max-width: 720px) {
+  .mobile-nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 19;
+    border: 0;
+    background: rgb(15 27 20 / 48%);
+    cursor: pointer;
+  }
+  .mobile-nav-close {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    right: 10px;
+    top: 12px;
+    width: 36px;
+    height: 36px;
+    border: 1px solid #8ba493;
+    border-radius: 10px;
+    background: #e5efe7;
+    color: #234a34;
+    cursor: pointer;
+  }
+  .sidebar.open { z-index: 20; overflow-y: auto; }
+}
+
+@media (max-width: 700px) {
+  .owner-sidebar.open { z-index: 20; overflow-y: auto; }
+}

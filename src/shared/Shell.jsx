@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { MobileNavBackdrop, MobileNavClose, useMobileNavDismiss } from "./MobileNavigation.jsx";
 import {
   ArrowUpRight,
   BarChart3,
@@ -29,6 +30,8 @@ export default function Shell({
   adminMode = false,
 }) {
   const [open, setOpen] = useState(false);
+  useMobileNavDismiss(open, setOpen, 720);
+  useEffect(() => { setOpen(false); }, [active]);
   const nav = adminMode
     ? [
         ["Overview", LayoutDashboard, "/admin"],
@@ -50,8 +53,10 @@ export default function Shell({
       ];
   return (
     <div className={`app-shell ${adminMode ? "admin-shell" : ""}`}>
+      <MobileNavBackdrop open={open} onClose={() => setOpen(false)} />
       <aside className={`sidebar ${open ? "open" : ""}`}>
-        <a className="brand" onClick={() => go("/")}>
+        <MobileNavClose onClose={() => setOpen(false)} />
+        <a className="brand" onClick={() => { setOpen(false); go("/"); }}>
           <span className="brand-icon">
             <Printer size={17} />
           </span>{" "}
@@ -110,7 +115,7 @@ export default function Shell({
       </aside>
       <div className="main-area">
         <header className="dash-top">
-          <button className="mobile-menu" onClick={() => setOpen(!open)}>
+          <button className="mobile-menu" aria-label="Open navigation" aria-expanded={open} onClick={() => setOpen(!open)}>
             <Menu size={20} />
           </button>
           <div className="breadcrumbs">

@@ -9,11 +9,14 @@ import SubscriptionModule from "./owner/SubscriptionModule.jsx";
 import PaymentModule from "./owner/PaymentModule.jsx";
 import AccountSettings from "./owner/AccountSettings.jsx";
 import ProfileModule from "./owner/ProfileModule.jsx";
+import { MobileNavBackdrop, MobileNavClose, useMobileNavDismiss } from "./shared/MobileNavigation.jsx";
 export default function OwnerWorkspace({ user, signout, go, path, notify }) {
   const [summary, setSummary] = useState(null);
   const [search, setSearch] = useState("");
   const [saving, setSaving] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  useMobileNavDismiss(menuOpen, setMenuOpen, 700);
+  useEffect(() => { setMenuOpen(false); }, [path]);
   const [theme, setTheme] = useState(
     () => localStorage.getItem("growthai-theme") || "light",
   );
@@ -275,8 +278,10 @@ export default function OwnerWorkspace({ user, signout, go, path, notify }) {
         (pageDesign || summary?.customerPageDesign || "classic")
       }
     >
+      <MobileNavBackdrop open={menuOpen} onClose={() => setMenuOpen(false)} />
       <aside className={`owner-sidebar ${menuOpen ? "open" : ""}`}>
-        <a className="owner-brand" onClick={() => go("/")}>
+        <MobileNavClose onClose={() => setMenuOpen(false)} />
+        <a className="owner-brand" onClick={() => { setMenuOpen(false); go("/"); }}>
           <span>
             <Printer size={17} />
           </span>{" "}
@@ -331,6 +336,8 @@ export default function OwnerWorkspace({ user, signout, go, path, notify }) {
         <header className="owner-topbar">
           <button
             className="owner-menu-button"
+            aria-label="Open navigation"
+            aria-expanded={menuOpen}
             onClick={() => setMenuOpen(!menuOpen)}
           >
             <Menu size={19} />
