@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Plus, Store } from "lucide-react";
 import { api, money, date } from "../shared/helpers.js";
+import PlanBadge from "../shared/PlanBadge.jsx";
 export default function AdminShops({
   shops,
   plans,
@@ -211,11 +212,7 @@ export default function AdminShops({
                     </small>
                   </td>
                   <td>
-                    <span className="shop-plan-label">
-                      {shop.subscriptionStatus === "trial"
-                        ? "Free trial"
-                        : shop.plan || "No plan"}
-                    </span>
+                    <PlanBadge name={shop.plan} trial={shop.subscriptionStatus === "trial"} />
                   </td>
                   <td>
                     <button

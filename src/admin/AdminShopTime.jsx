@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import "./shop-time.css";
+import PlanBadge from "../shared/PlanBadge.jsx";
 
 const formatTime = new Intl.DateTimeFormat("en-IN", {
   timeZone: "Asia/Kolkata",
@@ -42,7 +43,7 @@ export default function AdminShopTime({ shops, loading }) {
           const status = expired ? "Expired" : inactive ? shop.subscriptionStatus : end ? (trial ? "Trial" : "Active") : "Date missing";
           return <tr key={shop._id}>
             <td><b>{shop.name}</b><small>{shop.slug}</small></td>
-            <td>{trial ? "Free trial" : shop.plan || "No plan"}</td>
+            <td><PlanBadge name={shop.plan} trial={trial} /></td>
             <td>{displayTime(start)}</td>
             <td>{displayTime(end)}</td>
             <td><span className={"shop-time-status " + (expired || inactive ? "muted" : "")}>{status}</span></td>

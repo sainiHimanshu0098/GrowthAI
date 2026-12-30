@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { BriefcaseBusiness, Plus } from "lucide-react";
 import { api, money } from "../shared/helpers.js";
+import PlanBadge from "../shared/PlanBadge.jsx";
 function PlanReminderSetting({ notify }) {
   const [days, setDays] = useState(7),
     [saving, setSaving] = useState(false);
@@ -188,7 +189,7 @@ export default function AdminPlans({ plans, notify, onCreated }) {
             <span className="eyebrow">
               {duration[plan.period] || plan.period}
             </span>
-            <h3>{plan.name}</h3>
+            <h3><PlanBadge name={plan.name} /></h3>
             <b>
               {money(plan.price)}{" "}
               <small>/ {duration[plan.period] || plan.period}</small>
